@@ -2,7 +2,6 @@ import os
 import sys
 from math import gcd, isqrt
 
-# Primes below 1000, for cheap trial division.
 SMALL = []
 _sieve = bytearray(b"\x01") * 1000
 for _i in range(2, 1000):
@@ -10,13 +9,10 @@ for _i in range(2, 1000):
         SMALL.append(_i)
         _sieve[_i * _i :: _i] = b"\x00" * len(_sieve[_i * _i :: _i])
 
-# Bases that decide primality for every n < 2**64.
 BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
 
 
 def is_prime(n):
-    # Caller has removed prime factors below 1000, so n is 1, prime,
-    # or a product of primes >= 1009; Miller-Rabin alone decides.
     if n < 2:
         return False
     d = n - 1
@@ -39,7 +35,6 @@ def is_prime(n):
 
 
 def pollard(n):
-    """One nontrivial factor of composite n, Brent's cycle search."""
     if n % 2 == 0:
         return 2
     c = 1
@@ -117,12 +112,14 @@ def sigma(n):
 
 
 def main():
+    idir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    odir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     names = []
-    if os.path.isdir("/input"):
-        names = [f for f in os.listdir("/input") if f.endswith(".in")]
+    if os.path.isdir(idir):
+        names = [f for f in os.listdir(idir) if f.endswith(".in")]
     if names:
         name = names[0]
-        with open("/input/" + name, "rb") as fh:
+        with open(os.path.join(idir, name), "rb") as fh:
             data = fh.read()
     else:
         data = sys.stdin.buffer.read()
@@ -138,8 +135,8 @@ def main():
     if out:
         out += "\n"
     if names:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/" + name[:-3] + ".out", "w") as fh:
+        os.makedirs(odir, exist_ok=True)
+        with open(os.path.join(odir, name[:-3] + ".out"), "w") as fh:
             fh.write(out)
     else:
         sys.stdout.write(out)
